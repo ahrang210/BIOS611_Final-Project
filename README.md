@@ -62,15 +62,21 @@ This analysis produces five final outputs:
 
 To generate all four figures, run the following command in your terminal:
 
-`make figures`
+```         
+make figures
+```
 
 To generate the final report (along with all the figures and other artifacts it depends on), run:
 
-`make reports/report_final_project.html`
+```         
+make reports/report_final_project.html
+```
 
 To remove all generated files, run:
 
-`make clean`
+```         
+make clean
+```
 
 ### Results
 
