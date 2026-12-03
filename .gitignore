@@ -1,0 +1,7 @@
+.password
+figures
+models
+derived_data
+logs
+*.log
+*.html

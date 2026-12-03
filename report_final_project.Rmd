@@ -1,0 +1,94 @@
+---
+title: "BIOS 611: Final Project - Exploring Obesity Levels, Eating Habits, and Health Behaviors Data"
+author: "Ahrang Jung"
+date: "2026-12-02"
+output: html_document
+editor_options: 
+  markdown: 
+    wrap: sentence
+---
+
+## Introduction
+
+Obesity is a common, serious, and costly chronic disease (CDC, 2024).
+Children with obesity are more likely to be obese when they become adults.
+Individuals with obesity have a higher risk of developing many diseases, including high blood pressure, heart disease, stroke, type 2 diabetes, various types of cancer, musculoskeletal disorders, metabolic syndrome, and kidney disease.
+Obesity happens when you consume more calories than your body can use, and it is closely related to eating habits, behavioral factors, and physical activity.
+
+## About Dataset
+
+For this project, I used publicly available data from <https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition>.
+The dataset includes obesity levels, eating habits, and health behaviors for individuals in Mexico, Peru, and Colombia.
+The data contains 2111 records.
+Of those, 498 records were collected from a web survey, and 1613 records were generated synthetically using the Weka tool and the SMOTE filter (to balance the distribution of obesity level categories).
+
+## Results from the Survey Data (n = 498)
+
+Since the dataset includes both original survey data and synthetically generated data, I started exploring the dataset using only the original survey data to examine respondents' obesity levels and other characteristics.
+
+![](figures/figure_1.png)
+
+- BMI is categorized as underweight (Less than 18.5 kg/m^2^), normal weight (18.5 to less than 25 kg/m^2^), overweight (25 to less than 30 kg/m^2^), and obesity (30 kg/m^2^ or greater).
+  Obesity is further subdivided into three classes (class 1 = 30 to less than 35 kg/m^2^, class 2 = 35 to less than 40 kg/m^2^, class 3 = 40 kg/m^2^ or greater).
+
+- In the original survey data, most of the respondents were normal weight (141 females, 146 males), followed by overweight (46 females, 70 males), obesity class 1 (19 females, 28 males), underweight (17 females, 17 males), obesity class 2 (2 females, 9 males), and obesity class 3 (2 females, 1 male).
+
+![](figures/figure_2.png)
+
+- In the four BMI categories, from underweight through obesity class 1, median ages ranged only from about 18 to 23 years, showing most respondents were young.
+  Females in obesity class 2 and both genders in obesity class 3 were presented as the collapsed boxes because there were only one or two respondents in each category.
+
+- Median age tended to increase with BMI category, from about 18-20 years in underweight, 21 years in normal weight, to about 23 years in overweight and obesity class 1 categories.
+  Also, males in obesity class 2 had an older median age (about 30 years) than other categories, but this should be interpreted with caution because the category had 9 respondents.
+
+- The spread of ages widened in the higher BMI categories, which was more apparent in females.
+
+![](figures/figure_3.png)
+
+- Each point represents one respondent, and darker areas indicate overlapping observations.
+  The red line shows the smoothed trend with its shaded 95% confidence band.
+  The horizontal dashed lines indicate the BMI cut-offs at 18.5, 25, and 30 kg/m^2^, which separate underweight, normal, overweight, and obesity categories.
+
+- Respondents were concentrated at young ages, with most observations between 17-25 years in both females and males.
+  BMI varied widely at every age.
+
+- The fitted curves differ between females and males.
+  For females, the curve stays within the normal to overweight range throughout.
+  It dips slightly to about 22 kg/m2 at around 19 years, rises to roughly 26 kg/m2 by the late 20s, remains nearly flat through the 40s, and then declines slightly at older ages.
+  For males, the curve rises more steadily with age, from about 24 kg/m2 at 20 years to about 28 kg/m2 at 30 years, and peaks near the obesity threshold of 30 kg/m2 at about 40 to 45 years.
+  The male curve therefore crosses the overweight threshold (25 kg/m2) earlier and reaches a higher BMI level than the female curve.
+
+## Results from the Survey and Synthetic Data (n = 2111)
+
+Using the full dataset (survey and synthetic data), I made decision trees with the six-level obesity category as the outcome.
+The data were randomly split into a training set (70%) and a test set (30%).
+To keep the tree interpretable, the five most important predictors were selected using a random forest (500 trees) fitted on the training set only, ranked by permutation importance (mean decrease in accuracy).
+Trees were grown with a minimum node size of 20 observations and then pruned using the one-standard-error rule applied to 10-fold cross-validated error.
+The simplified tree used only the 5 selected predictors with a maximum depth of 4, and was compared with an unrestricted tree that used all predictors.
+Both trees were evaluated on the test set using accuracy and balanced accuracy (the mean of the per-class recall), with a majority-class classifier as a baseline, and training-set accuracy was also checked to assess overfitting.
+For presentation, the final tree was refitted on the full dataset using the same settings, including repeating the variable selection.
+
+|  |  |  |
+|----|----|----|
+| **Test set performance of the decision trees** |  |  |
+| **Model** | **Accuracy** | **Balanced accuracy** |
+| Majority-class baseline | 0.282 | 0.167 |
+| Full tree (all predictors) | 0.561 | 0.590 |
+| Simplified tree (top 5 predictors, max depth 4) | 0.507 | 0.535 |
+
+![](figures/decision_tree_final.png)
+
+- FCVC = vegetable consumption frequency; CALC = alcohol consumption
+- Final decision tree for the BMI categories was fitted on the full dataset using five predictors (family history of overweight, gender, age, vegetable consumption frequency, alcohol consumption) with maximum depth of four.
+- The root node predicted overweight, the most frequent class (28% of observations), and the first split was on family history of overweight.
+- Respondents without a family history of overweight (18% of all observations) were split by gender. Females were classified as underweight (55% of the node, 12% of all observations) and males were normal weight (50% of the node, 7% of all observations).
+- Respondents with a family history of overweight (82% of all observations) were spread across the heavier categories, and the next split was also by gender.
+  - Males were split by age at 23 years. Males aged 23 years or older were classified as obesity class 2. Males younger than 23 years were split further by alcohol consumption. Those who did not drink were classified as obesity class 1, whereas those who drank at least sometimes were classified as overweight.
+  - Females were split by vegetable consumption frequency. Females who never or only sometimes ate vegetables were split further by age at 37 years. Those younger than 37 were classified as overweight, whereas those aged 37 or older were classified as obesity class 1. Females who always ate vegetables were predicted as obesity class 3, and alcohol consumption again split this group. Those who did not drink were classified as underweight, whereas those who drank at least sometimes were classified as obesity class 3.
+- Frequent vegetable consumption leading to obesity class 3 is unlikely to reflect a true health effect. The dataset contains a large proportion of synthetically generated observations (approximately 76% of data). Furthermore, the synthetic data for obesity class 3 were generated based on the original survey data from only three respondents in this category, which may have resulted in such an unrealistic split. Therefore, the tree should be read as a descriptive summary of this dataset, not as evidence of causal relationships.
+
+## References
+
+CDC (2024).
+Obesity.
+<https://www.cdc.gov/obesity/php/about/index.html>
