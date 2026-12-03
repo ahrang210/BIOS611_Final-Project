@@ -3,5 +3,7 @@ figures
 models
 derived_data
 logs
+reports
+Reference
 *.log
 *.html
