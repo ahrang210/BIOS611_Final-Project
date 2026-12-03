@@ -1,12 +1,12 @@
 SHELL := /bin/bash -l
 
-.PHONY: clean
+.PHONY: clean 
+.PHONY: figures
 
-all: figures/figure_1.png\
-figures/figure_2.png\
-figures/figure_3.png\
-figures/decision_tree_final.png\
-reports/report_final_project.html
+figures: figures/figure_1.png\
+         figures/figure_2.png\
+         figures/figure_3.png\
+         figures/decision_tree_final.png
 
 clean:
 	rm -rf derived_data/*
@@ -16,28 +16,28 @@ clean:
 	rm -rf reports/*
 
 	
-# This creates clean datasets for making figures	
+# This creates clean datasets for making figures.	
 derived_data/obesity_clean.csv derived_data/survey.csv derived_data/survey.rds derived_data/modeling.csv derived_data/modeling.rds:\
  source_data/ObesityDataSet.csv\
  data_cleaning_obesity.R\
  utils.R
 	Rscript data_cleaning_obesity.R
 
-# This creates a bar chart of Frequency of BMI Categories by Gender from survey data (Figure 1)
+# This creates a bar chart of Frequency of BMI Categories by Gender from survey data (Figure 1).
 figures/figure_1.png:\
  derived_data/survey.rds\
  figure1.R\
  utils.R
 	Rscript figure1.R
 
-# This creates a box plot of BMI Categories and Age by Gender from survey data (Figure 2)
+# This creates a box plot of BMI Categories and Age by Gender from survey data (Figure 2).
 figures/figure_2.png:\
  derived_data/survey.rds\
  figure2.R\
  utils.R
 	Rscript figure2.R
 
-# This creates a scatter plot with line graph of Age and BMI Levels by Gender from survey data (Figure 3)
+# This creates a scatter plot with line graph of Age and BMI Levels by Gender from survey data (Figure 3).
 figures/figure_3.png:\
  derived_data/survey.rds\
  figure3.R\
@@ -53,7 +53,10 @@ models/tree_final.rds:\
  utils.R
 	Rscript make_decision_tree_model.R
 
-# This creates a final decision tree of BMI categries with eating habits and physical condition (Figure 4: decision_tree_final)
+# This creates a final decision tree Final decision tree for the six obesity categories, 
+# fitted on the full dataset using five predictors (family history of overweight, gender, age, 
+# vegetable consumption frequency, and alcohol consumption) with a maximum depth of 4 
+# (Figure 4: decision_tree_final).
 figures/decision_tree_final.png:\
  models/tree_final.rds\
  figure4.R\
